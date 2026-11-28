@@ -40,9 +40,11 @@ h1{font-size:clamp(32px,6vw,52px);line-height:1.2;margin:0;color:var(--gold);tex
 .phone img{display:block;width:100%;height:auto}
 section{padding:56px 0}
 h2{font-size:clamp(24px,4vw,34px);margin:0 0 28px;color:var(--gold);text-align:center}
-.feats{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));text-align:center}
-.feats b{display:block;font-size:20px;color:var(--gold);margin-bottom:6px}
-.feats p{margin:0;color:var(--dim)}
+.cards{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.card{background:var(--card);border:1px solid #ffffff10;border-radius:24px;padding:26px 24px 0;overflow:hidden;display:flex;flex-direction:column;text-align:center}
+.card h3{margin:0;font-size:21px;color:var(--gold)}
+.card p{margin:8px 0 22px;color:var(--dim);font-size:16px}
+.card .phone{width:190px;margin-top:auto;border-width:8px;border-bottom:0;border-radius:28px 28px 0 0;box-shadow:none;aspect-ratio:1080/1250}
 .privacy{margin:40px auto 0;max-width:34em;text-align:center;color:var(--gold);font-size:16px;opacity:.9}
 footer{padding:28px 0 40px;text-align:center;color:var(--dim);font-size:15px}
 footer a{color:var(--gold)}
@@ -76,7 +78,8 @@ footer a{color:var(--gold)}
 </div></div>
 
 <section><div class="wrap">
-  <div class="feats" id="feats"></div>
+  <h2 data-k="featTitle">Everything for your daily Quran</h2>
+  <div class="cards" id="feats"></div>
   <p class="privacy" data-k="priv">No account, no ads, no tracking. Your data stays on your device.</p>
 </div></section>
 
@@ -86,6 +89,7 @@ footer a{color:var(--gold)}
 
 <script>
 // ponytail: inline strings; move to JSON files if more languages arrive
+const SHOTS=["recite","word","reading","home","prayer","qibla"];
 const T={
 en:{name:"Path to Quran",title:"Path to Quran — Quran, Hifz & Prayer Times",
  h1:"Read, understand and memorize the Quran",
@@ -93,35 +97,51 @@ en:{name:"Path to Quran",title:"Path to Quran — Quran, Hifz & Prayer Times",
  play:"Get it on Google Play",ios:"Download on the App Store",
  note:"English, Indonesian and Malay interface coming soon.",
  priv:"No account · No ads · No tracking",policy:"Privacy policy",
- f:[["Recite from memory","The app listens word by word and flags any mistake."],
-  ["Understand every word","Tap a word to hear it and see its meaning."],
-  ["Prayer times & Qibla","Alerts before each prayer, and a compass to the Qibla."]]},
+ featTitle:"Everything for your daily Quran",
+ f:[["Recite from memory", "Recite with your voice. The app follows you word by word and flags any mistake."],
+  ["Understand every word", "Tap any word to hear how it is pronounced and see its meaning."],
+  ["Khatma plan", "Split the Quran over the days you choose, with a daily reminder."],
+  ["Memorize & review", "A spaced-repetition hifz plan, short quizzes and a daily streak."],
+  ["Prayer times & alerts", "Times for your location, an alert before each prayer, and a home-screen widget."],
+  ["Qibla & Hijri calendar", "A Qibla compass, plus Hijri dates and Islamic occasions."]]},
 ar:{name:"طريق القرآن",title:"طريق القرآن — مصحف، تسميع، حفظ ومواقيت",
  h1:"اقرأ القرآن وافهمه واحفظه",
  lead:"معاني الكلمات، وتسميع بصوتك يتابع حفظك، ومواقيت الصلاة. مجاني وبدون إعلانات.",
  play:"احصل عليه من Google Play",ios:"حمّله من App Store",note:"",
  priv:"لا حساب · لا إعلانات · لا تتبّع",policy:"سياسة الخصوصية",
- f:[["سمّع حفظك بصوتك","التطبيق يتابعك كلمة بكلمة وينبّهك عند الخطأ."],
-  ["افهم كل كلمة","اضغط على الكلمة لتسمع نطقها وتعرف معناها."],
-  ["مواقيت الصلاة والقبلة","تنبيه قبل كل صلاة، وبوصلة تدلّك على القبلة."]]},
+ featTitle:"كل ما تحتاجه مع القرآن يوميًا",
+ f:[["سمّع حفظك بصوتك", "التطبيق يتابعك كلمة بكلمة وينبّهك عند الخطأ."],
+  ["افهم كل كلمة", "اضغط على أي كلمة لتسمع نطقها وتعرف معناها."],
+  ["خطة الختمة", "قسّم المصحف على عدد الأيام الذي تختاره مع تذكير يومي."],
+  ["الحفظ والمراجعة", "خطة حفظ بالتكرار المتباعد، واختبارات قصيرة، وسلسلة أيام متتالية."],
+  ["مواقيت الصلاة والتنبيه", "مواقيت حسب موقعك، وتنبيه قبل كل صلاة، وويدجت على الشاشة الرئيسية."],
+  ["القبلة والتقويم الهجري", "بوصلة القبلة، والتاريخ الهجري مع المناسبات الإسلامية."]]},
 id:{name:"Jalan Al-Qur'an",title:"Jalan Al-Qur'an — Mushaf, Hafalan & Jadwal Salat",
  h1:"Baca, pahami, dan hafalkan Al-Qur'an",
  lead:"Arti per kata, setoran hafalan dengan suara, dan jadwal salat. Gratis, tanpa iklan.",
  play:"Dapatkan di Google Play",ios:"Unduh di App Store",
  note:"Tampilan bahasa Indonesia segera hadir.",
  priv:"Tanpa akun · Tanpa iklan · Tanpa pelacakan",policy:"Kebijakan privasi",
- f:[["Setor hafalan","Aplikasi menyimak kata demi kata dan memberi tahu jika ada yang salah."],
-  ["Pahami setiap kata","Ketuk sebuah kata untuk mendengar dan melihat artinya."],
-  ["Jadwal salat & kiblat","Pengingat sebelum setiap salat, dan kompas arah kiblat."]]},
+ featTitle:"Semua untuk Al-Qur'an harianmu",
+ f:[["Setor hafalan dengan suaramu", "Aplikasi menyimak bacaanmu kata demi kata dan memberi tahu jika ada yang salah."],
+  ["Pahami setiap kata", "Ketuk kata mana pun untuk mendengar pelafalannya dan melihat artinya."],
+  ["Rencana khatam", "Bagi Al-Qur'an sesuai jumlah hari yang kamu pilih, dengan pengingat harian."],
+  ["Hafalan & murajaah", "Rencana hafalan dengan pengulangan berjarak, kuis singkat, dan rangkaian harian."],
+  ["Jadwal salat & pengingat", "Waktu salat sesuai lokasimu, pengingat sebelum salat, dan widget di layar utama."],
+  ["Kiblat & kalender Hijriah", "Kompas arah kiblat, serta tanggal Hijriah dan hari besar Islam."]]},
 ms:{name:"Jalan Al-Quran",title:"Jalan Al-Quran — Mushaf, Hafazan & Waktu Solat",
  h1:"Baca, fahami dan hafaz Al-Quran",
  lead:"Makna setiap perkataan, semakan hafazan dengan suara, dan waktu solat. Percuma, tanpa iklan.",
  play:"Dapatkan di Google Play",ios:"Muat turun di App Store",
  note:"Antara muka bahasa Melayu akan datang.",
  priv:"Tiada akaun · Tiada iklan · Tiada penjejakan",policy:"Dasar privasi",
- f:[["Semak hafazan","Aplikasi mendengar perkataan demi perkataan dan memberitahu jika tersilap."],
-  ["Fahami setiap perkataan","Sentuh perkataan untuk mendengar dan melihat maknanya."],
-  ["Waktu solat & kiblat","Peringatan sebelum setiap solat, dan kompas arah kiblat."]]}};
+ featTitle:"Segalanya untuk Al-Quran harian anda",
+ f:[["Semak hafazan dengan suara anda", "Aplikasi mengikuti bacaan anda perkataan demi perkataan dan memberitahu jika tersilap."],
+  ["Fahami setiap perkataan", "Sentuh mana-mana perkataan untuk mendengar sebutannya dan melihat maknanya."],
+  ["Pelan khatam", "Bahagikan Al-Quran mengikut bilangan hari yang anda pilih, dengan peringatan harian."],
+  ["Hafazan & ulang kaji", "Pelan hafazan dengan ulangan berjarak, kuiz ringkas dan rentetan harian."],
+  ["Waktu solat & peringatan", "Waktu solat mengikut lokasi anda, peringatan sebelum solat, dan widget di skrin utama."],
+  ["Kiblat & kalendar Hijrah", "Kompas arah kiblat, serta tarikh Hijrah dan hari kebesaran Islam."]]}};
 
 const pick=()=>{const q=new URLSearchParams(location.search).get("lang");if(T[q])return q;
  for(const l of navigator.languages||[]){const b=l.slice(0,2).toLowerCase();if(b==="in")return"id";if(T[b])return b}return"en"};
@@ -129,7 +149,7 @@ function set(l){const t=T[l];document.documentElement.lang=l;document.documentEl
  document.querySelectorAll("[data-k]").forEach(e=>e.textContent=t[e.dataset.k]);
  document.querySelector(".note").hidden=!t.note;
  document.getElementById("play").href="https://play.google.com/store/apps/details?id=com.tarik.al.quran&hl="+l;
- document.getElementById("feats").innerHTML=t.f.map(([h,p])=>`<div><b>${h}</b><p>${p}</p></div>`).join("");
+ document.getElementById("feats").innerHTML=t.f.map(([h,p],i)=>`<div class="card"><h3>${h}</h3><p>${p}</p><div class="phone"><img src="img/${SHOTS[i]}.jpg" alt="" loading="lazy" width="520" height="1160"></div></div>`).join("");
  document.getElementById("lang").value=l}
 document.getElementById("lang").onchange=e=>{const l=e.target.value;set(l);history.replaceState(null,"","?lang="+l)};
 // iPhone/iPad visitors see the App Store button first and filled
